@@ -1,0 +1,48 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+
+      # Obsidian finds a release by a tag equal to the manifest version, so a mismatch would publish a plugin nobody can install.
+      - name: Check the tag against the manifest
+        if: github.ref_type == 'tag'
+        run: |
+          test "$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
+          jq -e --arg version "$GITHUB_REF_NAME" 'has($version)' versions.json
+
+      - uses: actions/attest@v4
+        if: github.ref_type == 'tag'
+        with:
+          subject-path: |
+            dist/typstmd/main.js
+            dist/typstmd/manifest.json
+
+      - name: Draft the release
+        if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --draft dist/typstmd/main.js dist/typstmd/manifest.json
+        env:
+          GH_TOKEN: ${{ github.token }}

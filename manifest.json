@@ -1,0 +1,10 @@
+{
+  "id": "typstmd",
+  "name": "typstmd",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.7",
+  "description": "Export notes to typeset PDF with Typst templates. The compiler is built in, so there is no Pandoc, LaTeX or Typst to install, and notes never leave your computer.",
+  "author": "Noel Ruault",
+  "authorUrl": "https://github.com/noelruault",
+  "isDesktopOnly": true
+}
