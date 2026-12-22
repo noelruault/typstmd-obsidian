@@ -55,6 +55,10 @@ The plugin reads the clipboard only when you open "Add a template", to fill in t
 
 The plugin file is about 20 MB because the compiler and fonts are inside it. Obsidian Sync Standard does not sync files over 5 MB, so on that plan install the plugin on each computer. Your templates are small files in your vault.
 
+## Support
+
+If typstmd is useful to you, [star it on GitHub](https://github.com/noelruault/typstmd-obsidian) or [support me on Ko-fi](https://ko-fi.com/noelruault).
+
 ## Build from source
 
 You need [Bun](https://bun.sh).

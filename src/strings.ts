@@ -59,4 +59,9 @@ export const strings = {
     "Applies to notes with no title property that do not start with a level 1 heading. Most templates give a titled note a cover page.",
   confirmReplace: "Ask before replacing a file",
   openAfterExport: "Open the PDF after exporting",
+
+  support: "Support typstmd",
+  supportDescription: "Support the continued development of this plugin.",
+  starOnGitHub: "Star on GitHub",
+  supportOnKofi: "Support me on Ko-fi",
 };

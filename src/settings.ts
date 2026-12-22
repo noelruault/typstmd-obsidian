@@ -3,6 +3,9 @@ import type TypstmdPlugin from "./main";
 import { strings } from "./strings";
 import { listTemplates } from "./templates";
 
+const REPOSITORY_URL = "https://github.com/noelruault/typstmd-obsidian";
+const KOFI_URL = "https://ko-fi.com/noelruault";
+
 export interface TypstmdSettings {
   template: string;
   templateFolder: string;
@@ -88,6 +91,15 @@ export class TypstmdSettingTab extends PluginSettingTab {
       this.toggle(strings.titleFromFileName, strings.titleFromFileNameDescription, "titleFromFileName"),
       this.toggle(strings.confirmReplace, "", "confirmReplace"),
       this.toggle(strings.openAfterExport, "", "openAfterExport"),
+      {
+        name: strings.support,
+        desc: strings.supportDescription,
+        render: (setting) => {
+          setting
+            .addButton((button) => button.setButtonText(strings.starOnGitHub).onClick(() => window.open(REPOSITORY_URL)))
+            .addButton((button) => button.setButtonText(strings.supportOnKofi).onClick(() => window.open(KOFI_URL)));
+        },
+      },
     ];
   }
 
