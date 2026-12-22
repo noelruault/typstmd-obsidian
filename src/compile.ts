@@ -4,7 +4,7 @@ import { strings } from "./strings";
 
 export interface CompileRequest {
   source: string;
-  fontUrls: string[];
+  fonts: Uint8Array[];
   assets: Asset[];
 }
 
@@ -13,11 +13,13 @@ export interface CompileReply {
   error?: string;
 }
 
-// Long enough to download the 10 MB emoji font on a slow connection.
+// Long enough for a template that imports packages to download them on a slow connection.
 const TIMEOUT_MS = 90_000;
 
 // compilePdf ends its worker after every export: a warm compiler would hold its memory for as long as Obsidian stays open.
 export async function compilePdf(request: CompileRequest, signal: AbortSignal): Promise<Uint8Array> {
+  // An already aborted signal fires no event, so the listener below would miss a plugin turned off while its fonts were downloading.
+  if (signal.aborted) throw new Error(strings.exportCancelled);
   const url = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
   const worker = new Worker(url, { type: "module" });
   let timer = 0;

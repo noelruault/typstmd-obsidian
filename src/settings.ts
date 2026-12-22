@@ -1,4 +1,4 @@
-import { PluginSettingTab, Setting } from "obsidian";
+import { PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import type TypstmdPlugin from "./main";
 import { strings } from "./strings";
 import { listTemplates } from "./templates";
@@ -25,66 +25,98 @@ export const DEFAULT_SETTINGS: TypstmdSettings = {
 
 type KeyOf<Value> = { [Key in keyof TypstmdSettings]: TypstmdSettings[Key] extends Value ? Key : never }[keyof TypstmdSettings];
 
+interface Row {
+  name: string;
+  desc: string;
+  render: (setting: Setting) => void;
+}
+
 export class TypstmdSettingTab extends PluginSettingTab {
+  private fillTemplates = () => {};
+
   constructor(private readonly plugin: TypstmdPlugin) {
     super(plugin.app, plugin);
   }
 
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return this.rows();
+  }
+
+  // display is only called before Obsidian 1.13, which does not know getSettingDefinitions.
   display(): void {
-    const { settings } = this.plugin;
     this.containerEl.empty();
-
-    let fillTemplates = () => {};
-    this.addSetting(strings.template, strings.templateDescription).addDropdown((dropdown) => {
-      fillTemplates = () => {
-        dropdown.selectEl.empty();
-        for (const { id, name } of listTemplates(this.app, this.plugin.templateFolder)) dropdown.addOption(id, name);
-        dropdown.setValue(settings.template);
-      };
-      fillTemplates();
-      dropdown.onChange((value) => this.save("template", value));
-    });
-
-    this.addSetting(strings.makeWithAi, strings.makeWithAiDescription)
-      .addButton((button) => button.setButtonText(strings.copyPrompt).onClick(() => void this.plugin.copyTemplatePrompt()))
-      .addButton((button) =>
-        button.setButtonText(strings.addTemplate).onClick(() => void this.plugin.addTemplate(() => fillTemplates())),
-      );
-
-    this.addFolder(
-      strings.templateFolder,
-      strings.templateFolderDescription,
-      "templateFolder",
-      DEFAULT_SETTINGS.templateFolder,
-      () => fillTemplates(),
-    );
-    this.addFolder(strings.outputFolder, strings.outputFolderDescription, "outputFolder", strings.outputFolderPlaceholder);
-    this.addToggle(strings.lineBreaks, strings.lineBreaksDescription, "hardBreaks");
-    this.addToggle(strings.titleFromFileName, strings.titleFromFileNameDescription, "titleFromFileName");
-    this.addToggle(strings.confirmReplace, "", "confirmReplace");
-    this.addToggle(strings.openAfterExport, "", "openAfterExport");
+    for (const { name, desc, render } of this.rows()) render(new Setting(this.containerEl).setName(name).setDesc(desc));
   }
 
-  private addSetting(name: string, description: string): Setting {
-    return new Setting(this.containerEl).setName(name).setDesc(description);
+  private rows(): Row[] {
+    return [
+      {
+        name: strings.template,
+        desc: strings.templateDescription,
+        render: (setting) => {
+          setting.addDropdown((dropdown) => {
+            this.fillTemplates = () => {
+              dropdown.selectEl.empty();
+              for (const { id, name } of listTemplates(this.app, this.plugin.templateFolder)) dropdown.addOption(id, name);
+              dropdown.setValue(this.plugin.settings.template);
+            };
+            this.fillTemplates();
+            dropdown.onChange((value) => this.save("template", value));
+          });
+        },
+      },
+      {
+        name: strings.makeWithAi,
+        desc: strings.makeWithAiDescription,
+        render: (setting) => {
+          setting
+            .addButton((button) => button.setButtonText(strings.copyPrompt).onClick(() => void this.plugin.copyTemplatePrompt()))
+            .addButton((button) =>
+              button.setButtonText(strings.addTemplate).onClick(() => void this.plugin.addTemplate(() => this.fillTemplates())),
+            );
+        },
+      },
+      this.folder(
+        strings.templateFolder,
+        strings.templateFolderDescription,
+        "templateFolder",
+        DEFAULT_SETTINGS.templateFolder,
+        () => this.fillTemplates(),
+      ),
+      this.folder(strings.outputFolder, strings.outputFolderDescription, "outputFolder", strings.outputFolderPlaceholder),
+      this.toggle(strings.lineBreaks, strings.lineBreaksDescription, "hardBreaks"),
+      this.toggle(strings.titleFromFileName, strings.titleFromFileNameDescription, "titleFromFileName"),
+      this.toggle(strings.confirmReplace, "", "confirmReplace"),
+      this.toggle(strings.openAfterExport, "", "openAfterExport"),
+    ];
   }
 
-  private addToggle(name: string, description: string, key: KeyOf<boolean>): void {
-    this.addSetting(name, description).addToggle((toggle) =>
-      toggle.setValue(this.plugin.settings[key]).onChange((value) => this.save(key, value)),
-    );
+  private toggle(name: string, desc: string, key: KeyOf<boolean>): Row {
+    return {
+      name,
+      desc,
+      render: (setting) => {
+        setting.addToggle((toggle) => toggle.setValue(this.plugin.settings[key]).onChange((value) => this.save(key, value)));
+      },
+    };
   }
 
-  private addFolder(name: string, description: string, key: KeyOf<string>, placeholder: string, onSaved?: () => void): void {
-    this.addSetting(name, description).addText((text) =>
-      text
-        .setPlaceholder(placeholder)
-        .setValue(this.plugin.settings[key])
-        .onChange(async (value) => {
-          await this.save(key, value.trim());
-          onSaved?.();
-        }),
-    );
+  private folder(name: string, desc: string, key: KeyOf<string>, placeholder: string, onSaved?: () => void): Row {
+    return {
+      name,
+      desc,
+      render: (setting) => {
+        setting.addText((text) =>
+          text
+            .setPlaceholder(placeholder)
+            .setValue(this.plugin.settings[key])
+            .onChange(async (value) => {
+              await this.save(key, value.trim());
+              onSaved?.();
+            }),
+        );
+      },
+    };
   }
 
   private async save<Key extends keyof TypstmdSettings>(key: Key, value: TypstmdSettings[Key]): Promise<void> {

@@ -61,7 +61,7 @@ describe("with only what the plugin embeds", () => {
     }
     const fonts = readdirSync(join(ROOT, "fonts")).filter((name) => /\.(otf|ttf)$/.test(name));
     const files = await Promise.all(fonts.map((name) => read(`fonts/${name}`)));
-    compiler = createCompiler({ assets: [], urls: [], files }, "prefetch", () =>
+    compiler = createCompiler(files, () =>
       Bun.file(Bun.resolveSync(COMPILER_WASM_SPECIFIER, ROOT)).arrayBuffer(),
     );
     await compiler.init();

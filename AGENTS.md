@@ -26,7 +26,7 @@ The prompt describes the arguments `encodeConfInvocation` (`src/typstmd/frontmat
 
 > tl;dr: `src/typstmd/` is a copy of `web/src` of noelruault/typstmd at `da096c8` with local changes; nothing here imports or edits that repository.
 
-Local changes to carry over when copying a newer version: the `handlers` and `remarkPlugins` options, `files` and `loadCompilerModule` in `typst-compiler.ts`, the exported `sniffExtension` and `assetPath` and the `blob:` check in `resources.ts`, the `;` separator in `serializeChildren`, and the hand-written `themes/registry.ts`. The matching tests are in `test/typstmd/`.
+Local changes to carry over when copying a newer version: the `handlers` and `remarkPlugins` options, `typst-compiler.ts` and `resources.ts` cut down to what the plugin uses (one PDF compiler that takes font bytes; `src/fonts.ts` downloads fonts with `requestUrl`, because the store flags `fetch` and a worker has no `requestUrl`), the `;` separator in `serializeChildren`, and the hand-written `themes/registry.ts`. The matching tests are in `test/typstmd/`.
 
 ## Constraints
 

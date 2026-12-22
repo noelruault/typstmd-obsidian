@@ -3,6 +3,7 @@ import { EMOJI_FONT, remoteFontUrls } from "./typstmd/themes/index";
 import { AddTemplateModal, clipboard, copyText } from "./add-template";
 import { SAMPLE_NOTES, templatePrompt } from "./ai";
 import { compilePdf } from "./compile";
+import { downloadFonts } from "./fonts";
 import { flattenNote, withTitle } from "./markdown";
 import { DEFAULT_SETTINGS, type TypstmdSettings, TypstmdSettingTab } from "./settings";
 import { strings } from "./strings";
@@ -80,9 +81,10 @@ export default class TypstmdPlugin extends Plugin {
   }
 
   private async checkTemplate(template: string): Promise<void> {
+    const fonts = await downloadFonts(remoteFontUrls(template));
     for (const markdown of SAMPLE_NOTES) {
       const { typstSource } = noteToTypst(markdown, { template, hardBreaks: true, assets: new Map(), typesetMath: true });
-      await compilePdf({ source: typstSource, fontUrls: remoteFontUrls(template), assets: [] }, this.unloaded.signal);
+      await compilePdf({ source: typstSource, fonts, assets: [] }, this.unloaded.signal);
     }
   }
 
@@ -141,11 +143,12 @@ export default class TypstmdPlugin extends Plugin {
     const images = await loadImages(this.app, flat.images);
     const assets = new Map([...images].map(([location, { path }]) => [location, path]));
 
+    let fonts: Uint8Array[] | undefined;
+
     const compile = async (typesetMath: boolean): Promise<{ pdf: Uint8Array; warnings: string[] }> => {
       const typst = noteToTypst(markdown, { template, hardBreaks: this.settings.hardBreaks, assets, typesetMath });
-      const fontUrls = remoteFontUrls(template);
-      if (typst.needsEmojiFont) fontUrls.push(EMOJI_FONT.url);
-      const request = { source: typst.typstSource, fontUrls, assets: [...images.values()] };
+      fonts ??= await downloadFonts([...remoteFontUrls(template), ...(typst.needsEmojiFont ? [EMOJI_FONT.url] : [])]);
+      const request = { source: typst.typstSource, fonts, assets: [...images.values()] };
       try {
         const pdf = await compilePdf(request, this.unloaded.signal);
         return { pdf, warnings: [...warnings, ...typst.warnings.map(({ message }) => message)] };

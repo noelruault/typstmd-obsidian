@@ -79,7 +79,8 @@ class ReplaceModal extends Modal {
       .addButton((button) =>
         button
           .setButtonText(strings.replace)
-          .setWarning()
+          // setWarning is deprecated and its replacement, setDestructive, needs Obsidian 1.13.
+          .setClass("mod-warning")
           .onClick(() => {
             this.confirmed = true;
             this.close();

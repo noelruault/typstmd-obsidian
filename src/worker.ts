@@ -16,10 +16,10 @@ async function decompress(base64: string): Promise<Uint8Array<ArrayBuffer>> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-async function compile({ source, fontUrls, assets }: CompileRequest): Promise<Uint8Array> {
+async function compile({ source, fonts: downloaded, assets }: CompileRequest): Promise<Uint8Array> {
   for (const [spec, archive] of Object.entries(packages)) packageCacheRef().set(packageUrl(spec), decode(archive));
-  const files = await Promise.all(fonts.map(decompress));
-  const typst = createCompiler({ assets: [], urls: fontUrls, files }, "prefetch", () => decompress(compiler));
+  const embedded = await Promise.all(fonts.map(decompress));
+  const typst = createCompiler([...embedded, ...downloaded], () => decompress(compiler));
   await typst.init();
   typst.mapAssets(assets);
   return typst.compile(source);
