@@ -6,7 +6,7 @@
  */
 
 // `~` is a Typst non-breaking space: unescaped, a prose tilde is deleted from the PDF.
-const TEXT_SPECIAL = /[#@$\\*_`<>\[\]~]/g;
+const TEXT_SPECIAL = /[#@$\\*_`<>[\]~]/g;
 
 /**
  * Escape a string for use in Typst content (plain text, content blocks).

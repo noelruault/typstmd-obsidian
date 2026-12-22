@@ -41,27 +41,17 @@ export interface FontSpec {
 
 const DEFAULT_FONTS: FontSpec = { assets: ["text"], urls: [] };
 
-/**
- * URL where the WASM binary is served. Relative so it works under any
- * base path (dev server, GitHub Pages subpath, custom domain).
- */
+function formatDiagnostic(diagnostic: unknown): string {
+  if (typeof diagnostic === "string") return diagnostic;
+  if (diagnostic && typeof diagnostic === "object" && "message" in diagnostic && typeof diagnostic.message === "string" && diagnostic.message) {
+    return diagnostic.message;
+  }
+  return JSON.stringify(diagnostic);
+}
+
 function formatDiagnostics(diagnostics: unknown): string[] {
   if (!diagnostics) return ["Unknown compilation error"];
-  if (typeof diagnostics === "string") return [diagnostics];
-  if (Array.isArray(diagnostics)) {
-    return diagnostics.map((d) => {
-      if (typeof d === "string") return d;
-      if (d && typeof d === "object") {
-        // typst.ts diagnostics may have message/severity fields
-        return d.message || JSON.stringify(d);
-      }
-      return String(d);
-    });
-  }
-  if (typeof diagnostics === "object") {
-    return [JSON.stringify(diagnostics)];
-  }
-  return [String(diagnostics)];
+  return Array.isArray(diagnostics) ? diagnostics.map(formatDiagnostic) : [formatDiagnostic(diagnostics)];
 }
 
 // Reads the cache resources.ts warms, so a compile does no network I/O on the main thread.

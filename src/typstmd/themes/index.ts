@@ -74,8 +74,8 @@ export function fontUrlsIn(template: string): string[] {
 }
 
 // A font argument is one string or a fallback list: `font: "A"`, `font: ("A", "B")`, `mono-font = "A"`.
-// The lookbehind lets a match start only at the head of a run; without it a long run of word characters and hyphens (an inlined blob) is rescanned from every position, quadratically, on every compile.
-const FONT_ARGUMENT = /(?<![\w-])(?:font:\s*|[\w-]*-font\s*=\s*)(\([^)]*\)|"[^"]*")/g;
+// The leading group lets a match start only at the head of a run; without it a long run of word characters and hyphens (an inlined blob) is rescanned from every position, quadratically, on every compile.
+const FONT_ARGUMENT = /(?:^|[^\w-])(?:font:\s*|[\w-]*-font\s*=\s*)(\([^)]*\)|"[^"]*")/g;
 
 // namedFamilies lists each family a template asks for, once, in the order it first names them.
 export function namedFamilies(template: string): string[] {

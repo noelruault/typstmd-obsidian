@@ -8,7 +8,7 @@
  * because GFM's ~~ strikethrough extension makes micromark-level ~ handling complex.
  */
 
-import type { Root, Text, PhrasingContent } from "mdast";
+import type { Parent, PhrasingContent, Root, Text } from "mdast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
@@ -19,7 +19,7 @@ const SUPER_RE = /\^([^\s^]+)\^/g;
 
 const remarkSubSuper: Plugin<[], Root> = function () {
   return (tree: Root) => {
-    visit(tree, "text", (node: Text, index: number | undefined, parent: any) => {
+    visit(tree, "text", (node: Text, index: number | undefined, parent: Parent | undefined) => {
       if (index === undefined || !parent) return;
 
       const value = node.value;
@@ -42,13 +42,13 @@ const remarkSubSuper: Plugin<[], Root> = function () {
           children.push({
             type: "subscript",
             children: [{ type: "text", value: match[1] }],
-          } as any);
+          } as unknown as PhrasingContent);
         } else if (match[2] !== undefined) {
           // Superscript
           children.push({
             type: "superscript",
             children: [{ type: "text", value: match[2] }],
-          } as any);
+          } as unknown as PhrasingContent);
         }
 
         lastIndex = match.index + match[0].length;

@@ -34,7 +34,7 @@ export function extractFrontmatter(tree: Node): Metadata {
   for (const child of root.children) {
     if (child.type === "yaml" && "value" in child) {
       try {
-        const raw = parseYaml(child.value as string);
+        const raw: unknown = parseYaml(child.value as string);
         if (raw && typeof raw === "object") {
           return normalizeMetadata(raw as Record<string, unknown>);
         }
@@ -59,7 +59,7 @@ function normalizeMetadata(raw: Record<string, unknown>): Metadata {
     } else if (Array.isArray(raw.author)) {
       meta.author = raw.author
         .filter((a) => typeof a === "string")
-        .map((a) => (a as string).trim());
+        .map((a) => a.trim());
     }
   }
 

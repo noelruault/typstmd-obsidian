@@ -70,12 +70,6 @@ interface MdastTableRow extends Parent {
 interface MdastTableCell extends Parent {
   type: "tableCell";
 }
-interface MdastThematicBreak extends Node {
-  type: "thematicBreak";
-}
-interface MdastBreak extends Node {
-  type: "break";
-}
 interface MdastImage extends Node {
   type: "image";
   url: string;
@@ -428,7 +422,7 @@ export function mdastToTypst(tree: Node, options: SerializeOptions): string {
 
     for (const [rowIndex, row] of table.children.entries()) {
       for (let i = 0; i < row.children.length; i++) {
-        const cell = row.children[i] as MdastTableCell;
+        const cell = row.children[i];
         inTableCell = true;
         const content = serializeChildren(cell);
         inTableCell = false;
@@ -521,7 +515,7 @@ function collectFootnotes(
 ) {
   if (tree.type === "footnoteDefinition") {
     const fd = tree as MdastFootnoteDefinition;
-    defs.set(fd.identifier, (fd as Parent).children as Node[]);
+    defs.set(fd.identifier, fd.children);
   }
   if ("children" in tree) {
     for (const child of (tree as Parent).children) {

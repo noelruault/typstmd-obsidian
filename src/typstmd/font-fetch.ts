@@ -14,7 +14,7 @@ export async function tolerantFontFetch(input: RequestInfo | URL, init?: Request
     if (response.ok) return new Response(await response.arrayBuffer());
     console.warn(`Font not loaded (HTTP ${response.status}): ${url}`);
   } catch (error) {
-    console.warn(`Font not loaded (${error instanceof Error ? error.message : error}): ${url}`);
+    console.warn(`Font not loaded (${error instanceof Error ? error.message : String(error)}): ${url}`);
   }
   return new Response(new Uint8Array());
 }

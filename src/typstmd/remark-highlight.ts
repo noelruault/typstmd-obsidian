@@ -7,7 +7,7 @@
  * Uses a tree transform (MDAST visitor) to find ==text== patterns in text nodes.
  */
 
-import type { Root, Text, PhrasingContent } from "mdast";
+import type { Parent, PhrasingContent, Root, Text } from "mdast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
@@ -15,7 +15,7 @@ const MARK_RE = /==([^\s=][^=]*)==/g;
 
 const remarkHighlight: Plugin<[], Root> = function () {
   return (tree: Root) => {
-    visit(tree, "text", (node: Text, index: number | undefined, parent: any) => {
+    visit(tree, "text", (node: Text, index: number | undefined, parent: Parent | undefined) => {
       if (index === undefined || !parent) return;
 
       const value = node.value;
@@ -34,7 +34,7 @@ const remarkHighlight: Plugin<[], Root> = function () {
         children.push({
           type: "mark",
           children: [{ type: "text", value: match[1] }],
-        } as any);
+        } as unknown as PhrasingContent);
 
         lastIndex = match.index + match[0].length;
       }

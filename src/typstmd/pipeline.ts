@@ -21,7 +21,7 @@ import {
   encodeFrontmatterDict,
   type Metadata,
 } from "./frontmatter";
-import { getTheme, EMOJI_FONT, type Theme } from "./themes/index";
+import { getTheme, EMOJI_FONT } from "./themes/index";
 import { createWarningCollector, type Warning } from "./warnings";
 
 export interface PipelineResult {
@@ -53,7 +53,7 @@ function withoutComments(template: string): string {
   return template.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 }
 
-const NAMES_FRONTMATTER = /(?<![\w-])frontmatter(?![\w-])/;
+const NAMES_FRONTMATTER = /(?:^|[^\w-])frontmatter(?![\w-])/;
 
 // confParameters returns the text between the parentheses of `let conf(…)`, or "" when there is no conf.
 // Parentheses are balanced because a default such as `authors: ()` closes one early.
