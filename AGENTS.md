@@ -36,6 +36,8 @@ Local changes to carry over when copying a newer version: the `handlers` and `re
 - `packages/` must hold the `merman` version in `MERMAID_PREAMBLE` and the `mitex` version in `MATH_IMPORT`; on a mismatch the import silently goes to the network.
 - Without a math font Typst prints every letter of a formula as an empty box and reports no error. The tests check that Libertinus Math reaches the PDF.
 - The plugin id `typstmd` never changes after the first release.
+- `packageManager` in `package.json` pins Bun for CI, because another Bun version builds a different `main.js` and the store compares its own build with the released file.
+- `minAppVersion` must cover every Obsidian API used: the store blocks installs when a call is newer (`revealLeaf` needs 1.7.2).
 
 ## Release
 

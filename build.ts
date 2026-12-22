@@ -60,4 +60,3 @@ const main = await bundle("src/main.ts", "cjs", [virtualModule("virtual:worker",
 
 await Bun.write(join(OUTPUT, "main.js"), main);
 await Bun.write(join(OUTPUT, "manifest.json"), Bun.file(join(ROOT, "manifest.json")));
-console.log(`Built ${OUTPUT} (main.js ${(main.length / 1_048_576).toFixed(1)} MB)`);

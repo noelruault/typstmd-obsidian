@@ -51,6 +51,10 @@ Notes are never uploaded. Most exports use no network at all. These fetch files:
 
 The plugin reads the clipboard only when you open "Add a template", to fill in the AI's reply.
 
+## Obsidian Sync
+
+The plugin file is about 20 MB because the compiler and fonts are inside it. Obsidian Sync Standard does not sync files over 5 MB, so on that plan install the plugin on each computer. Your templates are small files in your vault.
+
 ## Build from source
 
 You need [Bun](https://bun.sh).
