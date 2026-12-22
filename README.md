@@ -65,4 +65,4 @@ Copy `dist/typstmd/` into `<vault>/.obsidian/plugins/` and enable typstmd under 
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The conversion code and themes come from [typstmd](https://github.com/noelruault/typstmd). The plugin bundles [typst.ts](https://github.com/Myriad-Dreamin/typst.ts) and [mitex](https://github.com/mitex-rs/mitex) (Apache-2.0), merman (MIT or Apache-2.0), Libertinus Serif and Math (SIL OFL 1.1) and DejaVu Sans Mono (Bitstream Vera license).
+MIT, see [LICENSE](LICENSE). The conversion code and themes come from [typstmd](https://github.com/noelruault/typstmd). The plugin bundles [typst.ts](https://github.com/Myriad-Dreamin/typst.ts) and [mitex](https://github.com/mitex-rs/mitex) (Apache-2.0), merman (MIT or Apache-2.0), [remark and unified](https://github.com/unifiedjs/unified) with their plugins (MIT), [yaml](https://github.com/eemeli/yaml) (ISC), Libertinus Serif and Math (SIL OFL 1.1) and DejaVu Sans Mono (Bitstream Vera license).
