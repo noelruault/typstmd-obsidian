@@ -35,17 +35,24 @@ async function readBase64(path: string): Promise<string> {
 }
 
 async function readCompressedBase64(path: string): Promise<string> {
-  const bytes = new Uint8Array(await Bun.file(path).arrayBuffer());
-  return Buffer.from(Bun.gzipSync(bytes, { level: 9 })).toString("base64");
+  const compressed = Bun.gzipSync(new Uint8Array(await Bun.file(path).arrayBuffer()), { level: 9 });
+  // Byte 9 of a gzip header names the operating system; 255 is "unknown".
+  // Without this and the sorted file lists, each machine builds a different main.js, and the store reports that the release does not match its source.
+  compressed[9] = 255;
+  return Buffer.from(compressed).toString("base64");
+}
+
+function listFiles(folder: string, extension: RegExp): string[] {
+  return readdirSync(join(ROOT, folder)).filter((name) => extension.test(name)).sort();
 }
 
 // Obsidian installs only main.js, manifest.json and styles.css, and its policies forbid a plugin installing its own dependencies, so everything a compile needs is embedded in main.js.
 const packages: Record<string, string> = {};
-for (const file of readdirSync(join(ROOT, "packages")).filter((name) => name.endsWith(".tar.gz"))) {
+for (const file of listFiles("packages", /\.tar\.gz$/)) {
   const spec = file.replace(/-(\d+\.\d+\.\d+)\.tar\.gz$/, ":$1");
   packages[spec] = await readBase64(join(ROOT, "packages", file));
 }
-const fontFiles = readdirSync(join(ROOT, "fonts")).filter((name) => /\.(otf|ttf)$/.test(name));
+const fontFiles = listFiles("fonts", /\.(otf|ttf)$/);
 const embedded = {
   compiler: await readCompressedBase64(Bun.resolveSync(COMPILER_WASM_SPECIFIER, ROOT)),
   fonts: await Promise.all(fontFiles.map((file) => readCompressedBase64(join(ROOT, "fonts", file)))),
